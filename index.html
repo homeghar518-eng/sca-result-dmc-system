@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="theme-color" content="#0b1f3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SCA Result App">
 <title>SCA Result & DMC System v13 — Shahzad Children Academy (Multi-Session & Cloud Ready)</title>
@@ -31,12 +32,12 @@
 
   if (favicon) favicon.href = iconUrl;
   if (appleIcon) appleIcon.href = iconUrl;
-
+const baseUrl = window.location.href.split("#")[0].split("?")[0];
   const manifestData = {
     name: "SCA Result & DMC System",
     short_name: "SCA Result",
-    start_url: "./",
-    scope: "./",
+     start_url: baseUrl,
+    scope: baseUrl,
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#0b1f3a",
@@ -1651,6 +1652,7 @@ async function syncPushToSupabase() {
         teachers: roleState.teachers || []
       }
     };
+    const sizeKB = Math.round(new Blob([JSON.stringify(payloadToSave)]).size / 1024);
     const { error } = await supabaseClient
       .from("sca_results")
       .upsert({
@@ -1662,14 +1664,14 @@ async function syncPushToSupabase() {
 
     if (error) {
       console.error("Supabase push error:", error);
-      setCloudStatusBadge("⚠️ Cloud Sync Error (Local Saved)", false);
+      setCloudStatusBadge(`⚠️ Cloud Error: ${error.code || error.message} (${sizeKB}KB)`, false);
     } else {
       const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       setCloudStatusBadge(`☁️ Cloud Synced (${t})`, true);
     }
   } catch (err) {
     console.error("Supabase push exception:", err);
-    setCloudStatusBadge("⚠️ Offline / Local Saved", false);
+    setCloudStatusBadge("⚠️ Push Failed (Check Console)", false);
   }
 }
 
@@ -1678,9 +1680,13 @@ async function syncPullFromSupabase(silent = true) {
     return false;
   }
   if (!supabaseClient) {
-    setCloudStatusBadge("⚠️ Offline Mode", false);
+    setCloudStatusBadge("⚠️ Supabase SDK Missing", false);
     return false;
   }
+  const timeoutId = setTimeout(() => {
+    setCloudStatusBadge("⚠️ Cloud Timeout (Check RLS/Net)", false);
+  }, 8000);
+
   try {
     setCloudStatusBadge("☁️ Loading Cloud Data...", true);
     const { data, error } = await supabaseClient
@@ -1689,9 +1695,11 @@ async function syncPullFromSupabase(silent = true) {
       .eq("id", "main_store")
       .maybeSingle();
 
+    clearTimeout(timeoutId);
+
     if (error) {
       console.error("Supabase pull error:", error);
-      setCloudStatusBadge("⚠️ Table Missing / Local Mode", false);
+      setCloudStatusBadge(`⚠️ Pull Error: ${error.code || error.message}`, false);
       return false;
     }
 
@@ -1749,9 +1757,10 @@ async function syncPullFromSupabase(silent = true) {
     if (!silent) showToastAlert("☁️ Latest data loaded from Supabase Cloud!", true);
     return true;
   } catch (err) {
+    clearTimeout(timeoutId);
     isPullingFromCloud = false;
     console.error("Supabase pull exception:", err);
-    setCloudStatusBadge("⚠️ Offline / Local Mode", false);
+    setCloudStatusBadge("⚠️ Pull Failed (Check Console)", false);
     return false;
   }
 }
@@ -3956,7 +3965,7 @@ function importBackup(event) {
         localStorage.setItem(MULTI_SESSION_STORE_KEY, JSON.stringify(multiSessionStore));
         if (parsed.roleState) {
           roleState = parsed.roleState;
-          saveRoleState();
+          saveRoleState(true);
         }
       } else {
         const targetSess = parsed.session || activeSessionName || "2026-27";
