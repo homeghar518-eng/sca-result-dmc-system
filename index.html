@@ -1052,32 +1052,50 @@ async function syncPushToSupabase() {
     setCloudStatusBadge("⚠️ Push Failed (Offline)", false);
   }
 }
+function countTotalStudentsInStore(storeObj) { if (!storeObj || !storeObj.sessions) return 0; return Object.values(storeObj.sessions).reduce((sum, s) => sum + (Array.isArray(s?.students) ? s.students.length : 0), 0); }
 
 async function syncPullFromSupabase(silent = true) {
   if (window._isStudentSnapshotMode || roleState.studentPortalOnly) return false;
   if (!supabaseClient) { setCloudStatusBadge("⚠️ Offline / Manual", false); return false; }
-  const timeoutId = setTimeout(() => setCloudStatusBadge("⚠️ Cloud Timeout (Offline / Manual)", false), 8000);
-  try {
+  const controller = new AbortController();
+const timeoutId = setTimeout(() => {
+  controller.abort();
+  setCloudStatusBadge("⚠️ Cloud Timeout (Local Safe)", false);
+}, 8000);
+     try {
     setCloudStatusBadge("☁️ Loading Cloud Data...", true);
     const { data, error } = await supabaseClient
       .from("sca_results")
       .select("session_name, payload, updated_at")
       .eq("id", "main_store")
+      .abortSignal(controller.signal)
       .maybeSingle();
     clearTimeout(timeoutId);
 
-    if (error) { setCloudStatusBadge(`⚠️ Pull Error: ${error.code || error.message}`, false); return false; }
-    if (!data || !data.payload || hasUnsavedMarkChanges) { setCloudStatusBadge("☁️ Cloud Live", true); return false; }
+    if (error) {
+      setCloudStatusBadge(`⚠️ Cloud Error: ${error.code || error.message}`, false);
+      return false;
+    }
 
-    isPullingFromCloud = true;
+    const localCount = countTotalStudentsInStore(multiSessionStore);
+    if (!data || !data.payload || hasUnsavedMarkChanges) {
+      if (!data && localCount > 0) await syncPushToSupabase();
+      setCloudStatusBadge(localCount > 0 ? "☁️ Local Safe (Ready)" : "☁️ Cloud Live", true);
+      return false;
+    }
+
     const remote = data.payload;
-    if (remote.multiSessionStore && remote.multiSessionStore.sessions && Object.keys(remote.multiSessionStore.sessions).length > 0) {
+    const remoteStore = remote.multiSessionStore;
+    const remoteCount = countTotalStudentsInStore(remoteStore);
+
+    if (remoteStore && remoteStore.sessions && Object.keys(remoteStore.sessions).length > 0 && !(localCount > 0 && remoteCount === 0)) {
+      isPullingFromCloud = true;
       const normalizedSessions = {};
-      Object.keys(remote.multiSessionStore.sessions).forEach(k => {
-        normalizedSessions[k] = normalizeSessionPayload(remote.multiSessionStore.sessions[k], k);
+      Object.keys(remoteStore.sessions).forEach(k => {
+        normalizedSessions[k] = normalizeSessionPayload(remoteStore.sessions[k], k);
       });
       multiSessionStore = {
-        activeSession: remote.multiSessionStore.activeSession || Object.keys(normalizedSessions)[0] || "2026-27",
+        activeSession: remoteStore.activeSession || Object.keys(normalizedSessions)[0] || "2026-27",
         sessions: normalizedSessions
       };
       if (!multiSessionStore.sessions[activeSessionName]) activeSessionName = multiSessionStore.activeSession;
@@ -1087,7 +1105,11 @@ async function syncPullFromSupabase(silent = true) {
       localStorage.setItem(LEGACY_SESSION_KEY, serialized);
       localStorage.setItem("SCA_RESULT_DATA", JSON.stringify(appData));
       lastCommittedSnapshot = JSON.stringify(appData);
+      isPullingFromCloud = false;
+    } else if (localCount > 0 && remoteCount === 0) {
+      await syncPushToSupabase();
     }
+
     if (remote.roleState) {
       roleState.adminName = remote.roleState.adminName || roleState.adminName || "SCAADMIN";
       roleState.adminPass = remote.roleState.adminPass || roleState.adminPass || "admin123";
@@ -1694,4 +1716,3 @@ if (window._isStudentSnapshotMode) {
 </script>
 </body>
 </html>
-```[cite: 11]
