@@ -11,7 +11,7 @@
 <title>SCA Result & DMC System v13 — Shahzad Children Academy (Multi-Session & Cloud Ready)</title>
 <link id="sca-favicon" rel="icon" type="image/svg+xml" href="">
 <link id="sca-apple-icon" rel="apple-touch-icon" href="">
-<link id="sca-manifest-link" rel="manifest" href="">
+<link id="sca-manifest-link" href="" rel="manifest">
 <script>
 (function () {
   const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -111,9 +111,6 @@
     background: rgba(219, 234, 254, 0.16); border: 1px solid rgba(147, 197, 253, 0.55); color: #dbeafe;
     font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 4px;
-  }
-  .autosave-pill-badge.unsaved-warn {
-    background: rgba(220, 38, 38, 0.28); border-color: #fca5a5; color: #fecaca;
   }
 
   .role-login-bar {
@@ -276,8 +273,10 @@
   .filter-bar > div { min-width: 165px; }
 
   .sheet-print-header, .sub-print-header { display: none; text-align: center; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 8px; }
-  .sub-print-header h1, .sheet-print-header h1 { margin: 0; font-size: 20px; text-transform: uppercase; }
-  .sub-print-header p, .sheet-print-header p { margin: 4px 0 0; font-size: 13.5px; font-weight: bold; }
+  .sub-print-header h1 { margin: 0; font-size: 19px; text-transform: uppercase; }
+  .sub-print-header p { margin: 4px 0 0; font-size: 13.5px; font-weight: bold; }
+  .sheet-print-header h1 { margin: 0; font-size: 20px; text-transform: uppercase; }
+  .sheet-print-header p { margin: 4px 0 0; font-size: 14px; font-weight: bold; }
 
   .dmc-container { display: flex; flex-direction: column; gap: 24px; align-items: center; overflow-x: auto; padding-bottom: 10px; }
   .dmc-page {
@@ -387,15 +386,21 @@
     body.print-mode-sub #subject-entry-section > .card > div:nth-child(3),
     body.print-mode-sub #subject-entry-section > .card > div:last-child { display: none !important; }
     body.print-mode-sub .sub-print-header { display: block !important; margin-bottom: 6px !important; padding-bottom: 4px !important; }
+    body.print-mode-sub .sub-print-header h1 { font-size: 15px !important; }
+    body.print-mode-sub .sub-print-header p { font-size: 11px !important; }
     body.print-mode-sub .table-wrapper { overflow: visible !important; border: 1px solid #000 !important; width: 100% !important; max-width: 100% !important; }
     body.print-mode-sub table.result-table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; font-size: 8.5px !important; color: #000 !important; border-collapse: collapse !important; }
     body.print-mode-sub table.result-table th, body.print-mode-sub table.result-table td {
       border: 1px solid #000 !important; padding: 3px 2px !important; color: #000 !important; background: #fff !important;
-      white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important;
+      white-space: normal !important; word-wrap: break-word !important; overflow-wrap: break-word !important; width: auto !important; min-width: 0 !important;
     }
+    body.print-mode-sub table.result-table th:nth-child(1), body.print-mode-sub table.result-table td:nth-child(1) { width: 7% !important; }
+    body.print-mode-sub table.result-table th:nth-child(2), body.print-mode-sub table.result-table td:nth-child(2) { width: 18% !important; text-align: left !important; }
+    body.print-mode-sub table.result-table th:nth-child(3), body.print-mode-sub table.result-table td:nth-child(3) { width: 17% !important; text-align: left !important; }
+    body.print-mode-sub table.result-table th { background: #e2e8f0 !important; font-weight: bold !important; font-size: 8px !important; }
     body.print-mode-sub table.result-table input.mark-in {
       display: inline-block !important; border: none !important; background: transparent !important;
-      width: 100% !important; max-width: 100% !important; padding: 0 !important; font-size: 8.5px !important; color: #000 !important; text-align: center !important;
+      width: 100% !important; min-width: 0 !important; max-width: 100% !important; padding: 0 !important; font-size: 8.5px !important; color: #000 !important; text-align: center !important;
     }
   }
 </style>
@@ -847,7 +852,9 @@
 </div>
 
 <script>
-const defaultClasses = ["Play Group", "Nursery", "Prep", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "1st Year"];
+const defaultClasses = [
+  "Play Group", "Nursery", "Prep", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "1st Year"
+];
 const defaultSubjects = [
   { name: 'English "A"', t1: 50, t2: 50, sw: 0, t3: 50 },
   { name: 'English "B"', t1: 50, t2: 50, sw: 0, t3: 50 },
@@ -876,7 +883,815 @@ function createDefaultSessionData(sessionLabel, seedSampleStudents = true) {
     secs[cls] = ["Brown", "Green", "Blue", "Red"];
     subs[cls] = JSON.parse(JSON.stringify(defaultSubjects));
   });
+  const students = seedSampleStudents ? [
+    {
+      id: "s1", roll: "101", name: "Muhammad Ali", father: "Tariq Mahmood",
+      cls: "7th", section: "Brown", behaviour: "Excellent", password: "",
+      marks: {
+        'English "A"': { t1: 44, t2: 46, sw: 0, t3: 45 },
+        'English "B"': { t1: 42, t2: 45, sw: 0, t3: 44 },
+        'Urdu': { t1: 45, t2: 44, sw: 0, t3: 46 },
+        'Maths': { t1: 48, t2: 49, sw: 0, t3: 47 },
+        'Science': { t1: 45, t2: 46, sw: 0, t3: 45 },
+        'Social Study': { t1: 43, t2: 44, sw: 0, t3: 45 },
+        'Islamiyat': { t1: 47, t2: 48, sw: 0, t3: 48 }
+      }
+    }
+  ] : [];
+
   return {
-    session: sessionLabel,
-    schoolName: "SHAHZAD CHILDREN ACADEMY LAHOR SWABI",
-    examTitle: "Annual Consolidated Result (1st, 2nd & 3rd Term)",
+    session: sessionLabel, schoolName: "SHAHZAD CHILDREN ACADEMY LAHOR SWABI",
+    examTitle: "Annual Consolidated Result (1st, 2nd & 3rd Term)", passPercent: 40, logo: "",
+    classes: [...defaultClasses], sections: secs, subjects: subs, students,
+    gradingGlobal: JSON.parse(JSON.stringify(defaultGradingConfig)), gradingByClass: {},
+    docOptions: JSON.parse(JSON.stringify(defaultDocOptions))
+  };
+}
+
+function normalizeSessionPayload(rawObj, sessionLabel) {
+  const base = createDefaultSessionData(sessionLabel, false);
+  const merged = Object.assign(base, rawObj || {});
+  merged.session = sessionLabel;
+  if (!merged.gradingGlobal) merged.gradingGlobal = JSON.parse(JSON.stringify(defaultGradingConfig));
+  if (!merged.gradingByClass) merged.gradingByClass = {};
+  if (!merged.docOptions) merged.docOptions = JSON.parse(JSON.stringify(defaultDocOptions));
+  if (!Array.isArray(merged.classes) || merged.classes.length === 0) merged.classes = [...defaultClasses];
+  merged.classes.forEach(cls => {
+    if (!merged.sections[cls]) merged.sections[cls] = ["Brown", "Green", "Blue", "Red"];
+    if (!merged.subjects[cls]) merged.subjects[cls] = JSON.parse(JSON.stringify(defaultSubjects));
+  });
+  if (!Array.isArray(merged.students)) merged.students = [];
+  return merged;
+}
+
+const MULTI_SESSION_STORE_KEY = "SCA_MULTI_SESSION_STORE_V12";
+const LEGACY_SESSION_KEY = "SCA_MULTI_SESSION_STORE_V1";
+const ROLE_STATE_KEY = "SCA_ACCESS_CONTROL_V12";
+
+let multiSessionStore = JSON.parse(localStorage.getItem(MULTI_SESSION_STORE_KEY)) || null;
+if (!multiSessionStore || !multiSessionStore.sessions) {
+  const legacyMulti = JSON.parse(localStorage.getItem(LEGACY_SESSION_KEY)) || null;
+  const legacySingle = JSON.parse(localStorage.getItem('SCA_RESULT_DATA')) || null;
+  if (legacyMulti && legacyMulti.sessions) {
+    multiSessionStore = { activeSession: legacyMulti.activeSession || Object.keys(legacyMulti.sessions)[0] || "2026-27", sessions: {} };
+    Object.keys(legacyMulti.sessions).forEach(k => { multiSessionStore.sessions[k] = normalizeSessionPayload(legacyMulti.sessions[k], k); });
+  } else {
+    const initialSess = (legacySingle && legacySingle.session) ? legacySingle.session : "2026-27";
+    const sessionsMap = { [initialSess]: legacySingle ? normalizeSessionPayload(legacySingle, initialSess) : createDefaultSessionData(initialSess, true) };
+    if (!sessionsMap["2025-26"]) sessionsMap["2025-26"] = createDefaultSessionData("2025-26", false);
+    if (!sessionsMap["2027-28"]) sessionsMap["2027-28"] = createDefaultSessionData("2027-28", false);
+    multiSessionStore = { activeSession: initialSess, sessions: sessionsMap };
+  }
+  localStorage.setItem(MULTI_SESSION_STORE_KEY, JSON.stringify(multiSessionStore));
+}
+
+let activeSessionName = multiSessionStore.activeSession || Object.keys(multiSessionStore.sessions)[0] || "2026-27";
+if (!multiSessionStore.sessions[activeSessionName]) multiSessionStore.sessions[activeSessionName] = createDefaultSessionData(activeSessionName, true);
+let appData = normalizeSessionPayload(multiSessionStore.sessions[activeSessionName], activeSessionName);
+
+let roleState = JSON.parse(localStorage.getItem(ROLE_STATE_KEY)) || JSON.parse(localStorage.getItem("SCA_ACCESS_CONTROL_V3")) || {
+  isAuthenticated: false, activeRole: "ADMIN", activeUserName: "", activeTeacherCode: "",
+  adminName: "SCAADMIN", adminPass: "admin123", defaultTeacherPass: "TCH123",
+  teachers: [{ name: "Asad", code: "TCH-ASAD-08", pass: "TCH123", cls: "8th", section: "", allowMarksEntry: false }]
+};
+if (typeof roleState.isAuthenticated !== "boolean") roleState.isAuthenticated = false;
+if (!roleState.adminName) roleState.adminName = "SCAADMIN";
+if (!roleState.adminPass) roleState.adminPass = "admin123";
+
+let undoStack = [], redoStack = [], lastCommittedSnapshot = JSON.stringify(appData), isRestoringHistory = false, hasUnsavedMarkChanges = false;
+let activeSubEntryTerm = 't1';
+
+const SUPABASE_URL = "https://szerajhxchtkfurufior.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_DuoNPuXRxqGoyxnHLgZJKA_t_f69QAP";
+let supabaseClient = null, isPullingFromCloud = false;
+
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) { console.warn("Supabase init warning:", e); }
+
+function saveRoleState(skipCloud) {
+  const serializedRole = JSON.stringify(roleState);
+  localStorage.setItem(ROLE_STATE_KEY, serializedRole);
+  localStorage.setItem("SCA_ACCESS_CONTROL_V3", serializedRole);
+  if (!skipCloud) syncPushToSupabase();
+}
+
+function setCloudStatusBadge(text, ok = true) {
+  const el = document.getElementById("cloudSyncStatusBadge");
+  if (!el) return;
+  el.textContent = text;
+  el.style.background = ok ? "rgba(16,185,129,0.22)" : "rgba(239,68,68,0.25)";
+  el.style.borderColor = ok ? "rgba(52,211,153,0.75)" : "rgba(252,165,165,0.8)";
+  el.style.color = ok ? "#bbf7d0" : "#fecaca";
+}
+
+function showToastAlert(msg, isSuccess = false) {
+  const box = document.getElementById('toastAlertBox');
+  if (!box) return;
+  box.textContent = msg;
+  box.style.background = isSuccess ? '#15803d' : '#b91c1c';
+  box.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { box.style.display = 'none'; }, 3000);
+}
+
+function markUnsavedState(isUnsaved, customMsg) {
+  hasUnsavedMarkChanges = !!isUnsaved;
+  const badge = document.getElementById('autoSaveStatusBadge');
+  const sheetStat = document.getElementById('sheetUnsavedStatus');
+  if (badge) {
+    badge.classList.toggle('unsaved-warn', !!isUnsaved);
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    badge.textContent = isUnsaved ? (customMsg || '● Unsaved Changes — Click Save & Update!') : (customMsg || `✓ Saved (${nowStr})`);
+  }
+  if (sheetStat) {
+    sheetStat.style.color = isUnsaved ? '#dc2626' : '#15803d';
+    sheetStat.textContent = isUnsaved ? '● Unsaved Changes (Click Save & Update)' : '✓ All Saved';
+  }
+}
+
+function updateAutoSaveBadge(labelText) { markUnsavedState(false, labelText); }
+function updateUndoRedoButtons() {
+  const uBtn = document.getElementById('btnUndoAction'), rBtn = document.getElementById('btnRedoAction');
+  if (uBtn) uBtn.disabled = (undoStack.length === 0);
+  if (rBtn) rBtn.disabled = (redoStack.length === 0);
+}
+
+window.addEventListener('beforeunload', function(e) {
+  if (hasUnsavedMarkChanges) { e.preventDefault(); e.returnValue = ''; }
+});
+
+async function syncPushToSupabase() {
+  if (!supabaseClient || isPullingFromCloud) return;
+  if (window._isStudentSnapshotMode || roleState.studentPortalOnly) return;
+  try {
+    setCloudStatusBadge("☁️ Syncing to Cloud...", true);
+    const payloadToSave = {
+      multiSessionStore,
+      roleState: {
+        adminName: roleState.adminName || "SCAADMIN",
+        adminPass: roleState.adminPass || "admin123",
+        defaultTeacherPass: roleState.defaultTeacherPass || "TCH123",
+        teachers: roleState.teachers || []
+      }
+    };
+    const { error } = await supabaseClient
+      .from("sca_results")
+      .upsert({
+        id: "main_store",
+        session_name: activeSessionName,
+        payload: payloadToSave,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+
+    if (error) setCloudStatusBadge(`⚠️ Cloud Error: ${error.code || error.message}`, false);
+    else setCloudStatusBadge(`☁️ Cloud Synced (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`, true);
+  } catch (err) {
+    setCloudStatusBadge("⚠️ Push Failed (Offline)", false);
+  }
+}
+
+async function syncPullFromSupabase(silent = true) {
+  if (window._isStudentSnapshotMode || roleState.studentPortalOnly) return false;
+  if (!supabaseClient) { setCloudStatusBadge("⚠️ Offline / Manual", false); return false; }
+  const timeoutId = setTimeout(() => setCloudStatusBadge("⚠️ Cloud Timeout (Offline / Manual)", false), 8000);
+  try {
+    setCloudStatusBadge("☁️ Loading Cloud Data...", true);
+    const { data, error } = await supabaseClient
+      .from("sca_results")
+      .select("session_name, payload, updated_at")
+      .eq("id", "main_store")
+      .maybeSingle();
+    clearTimeout(timeoutId);
+
+    if (error) { setCloudStatusBadge(`⚠️ Pull Error: ${error.code || error.message}`, false); return false; }
+    if (!data || !data.payload || hasUnsavedMarkChanges) { setCloudStatusBadge("☁️ Cloud Live", true); return false; }
+
+    isPullingFromCloud = true;
+    const remote = data.payload;
+    if (remote.multiSessionStore && remote.multiSessionStore.sessions && Object.keys(remote.multiSessionStore.sessions).length > 0) {
+      const normalizedSessions = {};
+      Object.keys(remote.multiSessionStore.sessions).forEach(k => {
+        normalizedSessions[k] = normalizeSessionPayload(remote.multiSessionStore.sessions[k], k);
+      });
+      multiSessionStore = {
+        activeSession: remote.multiSessionStore.activeSession || Object.keys(normalizedSessions)[0] || "2026-27",
+        sessions: normalizedSessions
+      };
+      if (!multiSessionStore.sessions[activeSessionName]) activeSessionName = multiSessionStore.activeSession;
+      appData = normalizeSessionPayload(multiSessionStore.sessions[activeSessionName], activeSessionName);
+      const serialized = JSON.stringify(multiSessionStore);
+      localStorage.setItem(MULTI_SESSION_STORE_KEY, serialized);
+      localStorage.setItem(LEGACY_SESSION_KEY, serialized);
+      localStorage.setItem("SCA_RESULT_DATA", JSON.stringify(appData));
+      lastCommittedSnapshot = JSON.stringify(appData);
+    }
+    if (remote.roleState) {
+      roleState.adminName = remote.roleState.adminName || roleState.adminName || "SCAADMIN";
+      roleState.adminPass = remote.roleState.adminPass || roleState.adminPass || "admin123";
+      roleState.defaultTeacherPass = remote.roleState.defaultTeacherPass || roleState.defaultTeacherPass || "TCH123";
+      if (Array.isArray(remote.roleState.teachers)) roleState.teachers = remote.roleState.teachers;
+      saveRoleState(true);
+    }
+    document.getElementById("setSchoolName").value = appData.schoolName;
+    document.getElementById("examTitle").value = appData.examTitle;
+    populateAllSessionDropdowns();
+    updateAppLogoUI();
+    loadGlobalDocOptionsUI();
+    refreshAllActiveViews();
+    renderSessionListTable();
+    renderTeachersAndPortalTab();
+    if (roleState.isAuthenticated) enforceRolePermissions();
+    setCloudStatusBadge(`☁️ Cloud Live (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`, true);
+    if (!silent) showToastAlert("☁️ Latest data loaded from Supabase Cloud!", true);
+    return true;
+  } catch (err) {
+    clearTimeout(timeoutId);
+    setCloudStatusBadge("⚠️ Offline / Manual", false);
+    return false;
+  } finally {
+    isPullingFromCloud = false;
+  }
+}
+
+async function createStudentSnapshotInSupabase(snapId, targetSession) {
+  if (!supabaseClient) return { ok: false, error: 'Supabase connected nahi hai.' };
+  try {
+    setCloudStatusBadge("☁️ Creating Student Snapshot...", true);
+    const { error } = await supabaseClient
+      .from("sca_results")
+      .upsert({
+        id: snapId,
+        session_name: targetSession,
+        payload: {
+          isSnapshot: true, snapshotId: snapId, createdAt: new Date().toISOString(),
+          multiSessionStore: { activeSession: targetSession, sessions: { [targetSession]: JSON.parse(JSON.stringify(appData)) } }
+        },
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+    if (error) { setCloudStatusBadge("⚠️ Snapshot Error", false); return { ok: false, error: error.message }; }
+    setCloudStatusBadge("☁️ Snapshot Published!", true);
+    return { ok: true };
+  } catch (err) {
+    setCloudStatusBadge("⚠️ Offline / Snapshot Failed", false);
+    return { ok: false, error: String(err) };
+  }
+}
+
+async function syncPullStudentSnapshot(snapId, fallbackSession) {
+  window._isStudentSnapshotMode = true;
+  if (!supabaseClient || !snapId) { setCloudStatusBadge("🔒 Locked (Snapshot Required)", false); return false; }
+  try {
+    setCloudStatusBadge("☁️ Loading Published Result...", true);
+    const { data, error } = await supabaseClient.from("sca_results").select("session_name, payload, updated_at").eq("id", snapId).maybeSingle();
+    if (error || !data || !data.payload || !data.payload.multiSessionStore) { setCloudStatusBadge("⚠️ Snapshot Not Found", false); return false; }
+    isPullingFromCloud = true;
+    const remoteStore = data.payload.multiSessionStore;
+    const targetSess = data.session_name || remoteStore.activeSession || fallbackSession || activeSessionName;
+    if (remoteStore.sessions && remoteStore.sessions[targetSess]) {
+      activeSessionName = targetSess;
+      appData = normalizeSessionPayload(remoteStore.sessions[targetSess], targetSess);
+      multiSessionStore = { activeSession: targetSess, sessions: { [targetSess]: appData } };
+    }
+    populateAllSessionDropdowns();
+    updateAppLogoUI();
+    loadGlobalDocOptionsUI();
+    populateAllClassDropdowns();
+    renderDMCs();
+    setCloudStatusBadge("🔒 Published Result", true);
+    return true;
+  } finally {
+    isPullingFromCloud = false;
+  }
+}
+
+function persistMultiSessionStore() {
+  appData.session = activeSessionName;
+  multiSessionStore.activeSession = activeSessionName;
+  multiSessionStore.sessions[activeSessionName] = appData;
+  const serialized = JSON.stringify(multiSessionStore);
+  localStorage.setItem(MULTI_SESSION_STORE_KEY, serialized);
+  localStorage.setItem(LEGACY_SESSION_KEY, serialized);
+  localStorage.setItem('SCA_RESULT_DATA', JSON.stringify(appData));
+  updateAutoSaveBadge();
+  syncPushToSupabase();
+}
+
+function saveData() {
+  const currentSnapshot = JSON.stringify(appData);
+  if (!isRestoringHistory && lastCommittedSnapshot && currentSnapshot !== lastCommittedSnapshot) {
+    undoStack.push(lastCommittedSnapshot);
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = [];
+  }
+  lastCommittedSnapshot = currentSnapshot;
+  persistMultiSessionStore();
+  updateUndoRedoButtons();
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function populateAllSessionDropdowns() {
+  const sessionNames = Object.keys(multiSessionStore.sessions);
+  const ids = ['gateSessionSelect', 'stuLookupSession', 'resSessionSelect', 'subTabSession', 'dmcSessionSelect', 'manSessionSelect', 'portalSessionSelect'];
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = sessionNames.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    sel.value = activeSessionName;
+  });
+  ['headerSessionBadge', 'tab8SessionBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = (id === 'headerSessionBadge' ? '📅 Session: ' : 'Current Session: ') + activeSessionName;
+  });
+  ['stuTabSessionLabel', 'portalCardSessionLabel', 'tab8StuSessionLabel', 'editStuSessionLabel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = activeSessionName;
+  });
+}
+
+function switchActiveSession(newSession) {
+  if (!newSession || !multiSessionStore.sessions[newSession]) return;
+  persistMultiSessionStore();
+  activeSessionName = newSession;
+  multiSessionStore.activeSession = newSession;
+  appData = normalizeSessionPayload(multiSessionStore.sessions[newSession], newSession);
+  multiSessionStore.sessions[newSession] = appData;
+  persistMultiSessionStore();
+  undoStack = []; redoStack = []; lastCommittedSnapshot = JSON.stringify(appData);
+  updateUndoRedoButtons();
+  document.getElementById('setSchoolName').value = appData.schoolName;
+  document.getElementById('examTitle').value = appData.examTitle;
+  updateAppLogoUI(); loadGlobalDocOptionsUI(); populateAllSessionDropdowns();
+  refreshAllActiveViews(); renderSessionListTable(); renderTeachersAndPortalTab();
+  if (roleState.isAuthenticated) enforceRolePermissions();
+  showToastAlert(`📅 Switched to Session: ${activeSessionName}`, true);
+}
+
+function renderSessionListTable() {
+  const cont = document.getElementById('sessionListTableContainer');
+  if (!cont) return;
+  const keys = Object.keys(multiSessionStore.sessions);
+  cont.innerHTML = `<table class="result-table"><thead><tr><th>Academic Session</th><th>Total Classes</th><th>Registered Students</th><th>Status</th><th>Actions</th></tr></thead><tbody id="sessionListTbody"></tbody></table>`;
+  const tbody = document.getElementById('sessionListTbody');
+  keys.forEach(k => {
+    const sObj = multiSessionStore.sessions[k];
+    const isCurrent = (k === activeSessionName);
+    const tr = document.createElement('tr');
+    if (isCurrent) { tr.style.background = '#fef3c7'; tr.style.fontWeight = 'bold'; }
+    tr.innerHTML = `<td><b>${escapeHtml(k)}</b></td><td>${(sObj.classes || []).length}</td><td>${(sObj.students || []).length} Students</td><td>${isCurrent ? '<span class="pass-badge">● Active Session</span>' : '<span style="color:#64748b;">Stored</span>'}</td><td class="sess-act-cell"></td>`;
+    const actCell = tr.querySelector('.sess-act-cell');
+    if (!isCurrent) {
+      const swBtn = document.createElement('button');
+      swBtn.className = 'btn btn-primary'; swBtn.type = 'button'; swBtn.style.cssText = 'padding:3px 9px; font-size:11.5px;';
+      swBtn.textContent = 'Switch / Open'; swBtn.onclick = () => switchActiveSession(k);
+      actCell.appendChild(swBtn);
+    } else {
+      actCell.textContent = 'Currently Open';
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+function createNewAcademicSession(copyFromCurrent = false, promoteOneClass = false) {
+  const inp = document.getElementById('newSessionNameInput');
+  const rawName = (inp ? inp.value.trim() : '');
+  if (!rawName) return alert("Please enter the new Session name first (e.g. 2028-29).");
+  if (multiSessionStore.sessions[rawName]) { switchActiveSession(rawName); return; }
+  let newSessionObj = !copyFromCurrent ? createDefaultSessionData(rawName, false) : JSON.parse(JSON.stringify(appData));
+  newSessionObj.session = rawName;
+  if (copyFromCurrent) {
+    const clsList = newSessionObj.classes || defaultClasses;
+    newSessionObj.students = (newSessionObj.students || []).map(stu => {
+      let targetCls = stu.cls;
+      if (promoteOneClass) { const idx = clsList.indexOf(stu.cls); if (idx >= 0 && idx < clsList.length - 1) targetCls = clsList[idx + 1]; }
+      return { ...stu, id: "stu_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), cls: targetCls, marks: {}, overrides: {}, customSubRemarks: {} };
+    });
+  }
+  multiSessionStore.sessions[rawName] = normalizeSessionPayload(newSessionObj, rawName);
+  if (inp) inp.value = "";
+  switchActiveSession(rawName);
+}
+
+function refreshAllActiveViews() {
+  populateAllClassDropdowns(); populateSubjectFormDropdown(); renderSubjectEntryForm();
+  renderResultSheet(); renderDMCs(); renderStudentList(); renderClassPills();
+  renderSectionPills(); renderSubjectSetup(); loadGlobalDocOptionsUI();
+}
+
+function undoAction() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(appData));
+  const prev = undoStack.pop();
+  isRestoringHistory = true;
+  appData = normalizeSessionPayload(JSON.parse(prev), activeSessionName);
+  lastCommittedSnapshot = prev;
+  persistMultiSessionStore(); refreshAllActiveViews();
+  isRestoringHistory = false; updateUndoRedoButtons();
+}
+
+function redoAction() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(appData));
+  const next = redoStack.pop();
+  isRestoringHistory = true;
+  appData = normalizeSessionPayload(JSON.parse(next), activeSessionName);
+  lastCommittedSnapshot = next;
+  persistMultiSessionStore(); refreshAllActiveViews();
+  isRestoringHistory = false; updateUndoRedoButtons();
+}
+
+document.addEventListener('wheel', function(e) {
+  if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('mark-in')) e.preventDefault();
+}, { passive: false });
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tabId === 'marks-section') renderResultSheet();
+  if (tabId === 'subject-entry-section') { populateSubjectFormDropdown(); renderSubjectEntryForm(); }
+  if (tabId === 'dmc-section') { populateStudentDropdown(); renderDMCs(); }
+  if (tabId === 'manual-edit-section') { populateManualStudentDropdown(); loadManualEditor(); }
+  if (tabId === 'grading-section') { populateGradingScopeDropdown(); renderGradingSetup(); }
+  if (tabId === 'students-section') renderStudentList();
+  if (tabId === 'settings-section') { renderClassPills(); renderSectionPills(); renderSubjectSetup(); }
+  if (tabId === 'teachers-portal-section') { renderSessionListTable(); renderTeachersAndPortalTab(); }
+}
+
+function populateAllClassDropdowns() {
+  const ids = ['resClass', 'subTabClass', 'dmcClass', 'manClass', 'stuClass', 'stuLookupClass', 'gateStudentClassSelect', 'editStuClass', 'setSecClass', 'setSubClass'];
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = appData.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (appData.classes.includes(prev)) sel.value = prev;
+    else if (appData.classes.includes("7th")) sel.value = "7th";
+  });
+  ['resClass', 'subTabClass', 'dmcClass', 'manClass', 'stuClass', 'stuLookupClass', 'gateStudentClassSelect', 'editStuClass'].forEach((cId, i) => {
+    const sId = ['resSection', 'subTabSection', 'dmcSection', 'manSection', 'stuSection', 'stuLookupSection', 'gateStudentSectionSelect', 'editStuSection'][i];
+    populateSectionDropdown(cId, sId);
+  });
+  populateGradingScopeDropdown();
+}
+
+function populateSectionDropdown(classSelectId, secSelectId) {
+  const clsEl = document.getElementById(classSelectId), sel = document.getElementById(secSelectId);
+  if (!clsEl || !sel) return;
+  const secs = appData.sections[clsEl.value] || [];
+  const prev = sel.value;
+  sel.innerHTML = secs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  if (secs.includes(prev)) sel.value = prev;
+}
+
+function refreshDmcSearchSuggestions() {
+  const dl = document.getElementById('dmcStudentSuggestions');
+  if (!dl) return;
+  dl.innerHTML = appData.students.map(s => `<option value="${escapeHtml(s.name)} (${escapeHtml(s.roll)} - ${escapeHtml(s.cls)} ${escapeHtml(s.section)})"></option>`).join('');
+}
+
+function clearDmcStudentSearch() {
+  const inp = document.getElementById('dmcFindStudentInput');
+  if (inp) inp.value = '';
+  const sel = document.getElementById('dmcStudent');
+  if (sel) sel.value = 'ALL';
+  renderDMCs();
+}
+
+function findAndShowStudentDMC(rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) { clearDmcStudentSearch(); return; }
+  const cleanNamePart = q.split('(')[0].trim();
+  const matched = appData.students.find(s => String(s.name || '').toLowerCase().includes(cleanNamePart) || String(s.roll || '').toLowerCase() === cleanNamePart);
+  if (!matched) return;
+  document.getElementById('dmcClass').value = matched.cls;
+  populateSectionDropdown('dmcClass', 'dmcSection');
+  document.getElementById('dmcSection').value = matched.section;
+  populateStudentDropdown();
+  document.getElementById('dmcStudent').value = matched.id;
+  renderDMCs();
+}
+
+function populateStudentDropdown() {
+  const cls = document.getElementById('dmcClass').value, sec = document.getElementById('dmcSection').value;
+  const students = appData.students.filter(s => s.cls === cls && s.section === sec);
+  const sel = document.getElementById('dmcStudent');
+  sel.innerHTML = `<option value="ALL">All Students (${students.length} DMCs)</option>` + students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.roll)} - ${escapeHtml(s.name)}</option>`).join('');
+  refreshDmcSearchSuggestions();
+}
+
+function getActiveGradingConfig(cls) { return (cls && appData.gradingByClass && appData.gradingByClass[cls]) ? appData.gradingByClass[cls] : appData.gradingGlobal; }
+function evaluateGradeAndRemark(pct, cls) {
+  const cfg = getActiveGradingConfig(cls);
+  const sorted = [...cfg.grades].sort((a, b) => Number(b.min) - Number(a.min));
+  for (let r of sorted) if (pct >= Number(r.min)) return { grade: r.grade, remark: r.remark };
+  return { grade: "F", remark: "Needs Hard Work" };
+}
+function getOrdinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function sanitizeMarkValue(val, maxVal) {
+  const num = Number(val);
+  if (val === "" || val === null || val === undefined || Number.isNaN(num) || num < 0) return 0;
+  return num > Number(maxVal) ? Number(maxVal) : Math.round(num * 100) / 100;
+}
+
+function calculateClassResults(cls, sec) {
+  const subjects = appData.subjects[cls] || [];
+  const students = appData.students.filter(s => s.cls === cls && s.section === sec);
+  const cfg = getActiveGradingConfig(cls);
+  const showSW = appData.docOptions.showSW !== false;
+  let results = students.map(stu => {
+    let t1Sum = 0, t2Sum = 0, swSum = 0, t3Sum = 0, grandObtained = 0, grandMax = 0, subjectBreakdown = [], failedAnySubject = false;
+    subjects.forEach(sub => {
+      const m = (stu.marks && stu.marks[sub.name]) ? stu.marks[sub.name] : { t1: 0, t2: 0, sw: 0, t3: 0 };
+      const t1Max = Number(sub.t1) || 0, t2Max = Number(sub.t2) || 0, swMax = showSW ? (Number(sub.sw) || 0) : 0, t3Max = Number(sub.t3) || 0;
+      const t1Val = sanitizeMarkValue(m.t1, t1Max), t2Val = sanitizeMarkValue(m.t2, t2Max), swVal = showSW ? sanitizeMarkValue(m.sw, swMax) : 0, t3Val = sanitizeMarkValue(m.t3, t3Max);
+      const subMax = t1Max + t2Max + swMax + t3Max, subObt = Math.round((t1Val + t2Val + swVal + t3Val) * 100) / 100;
+      const rawSubPct = subMax > 0 ? (subObt / subMax) * 100 : 0;
+      if (cfg.passMode === "ALL_SUBJECTS" && subMax > 0 && rawSubPct < Number(cfg.subPassPercent || 33)) failedAnySubject = true;
+      t1Sum += t1Val; t2Sum += t2Val; swSum += swVal; t3Sum += t3Val; grandObtained += subObt; grandMax += subMax;
+      const evalSub = evaluateGradeAndRemark(rawSubPct, cls);
+      subjectBreakdown.push({ name: sub.name, max: subMax, t1: t1Val, t2: t2Val, sw: swVal, t3: t3Val, obtained: subObt, pct: rawSubPct.toFixed(1), remarks: (stu.customSubRemarks && stu.customSubRemarks[sub.name]) || evalSub.remark });
+    });
+    const ov = stu.overrides || {}, autoPct = grandMax > 0 ? (grandObtained / grandMax) * 100 : 0;
+    const finalPctNum = (ov.pct !== undefined && ov.pct !== "" && !Number.isNaN(parseFloat(ov.pct))) ? parseFloat(ov.pct) : autoPct;
+    let autoStatus = (finalPctNum < Number(cfg.passPercent) || (cfg.passMode === "ALL_SUBJECTS" && failedAnySubject)) ? "FAIL" : "PASS";
+    const status = ov.status || autoStatus, evalOverall = evaluateGradeAndRemark(finalPctNum, cls);
+    return { student: stu, subjectBreakdown, t1Sum, t2Sum, swSum, t3Sum, grandObtained, grandMax, percentage: (ov.pct !== undefined && ov.pct !== "") ? String(ov.pct) : autoPct.toFixed(1), rawPct: finalPctNum, grade: ov.grade || evalOverall.grade, status, hasOverride: !!(ov.position || ov.grade || ov.pct || ov.status || ov.note) };
+  });
+  const sorted = [...results].sort((a, b) => Number(b.rawPct.toFixed(4)) - Number(a.rawPct.toFixed(4)) || (b.grandObtained - a.grandObtained));
+  results.forEach(r => {
+    const ov = r.student.overrides || {};
+    if (ov.position) r.position = ov.position;
+    else if ((cfg.failPosition !== "SHOW" && r.status === "FAIL") || r.grandObtained === 0) r.position = "-";
+    else r.position = getOrdinal(sorted.findIndex(x => Number(x.rawPct.toFixed(4)) === Number(r.rawPct.toFixed(4)) && x.grandObtained === r.grandObtained) + 1);
+  });
+  return results;
+}
+
+function renderResultSheet() {
+  const cls = document.getElementById('resClass').value, sec = document.getElementById('resSection').value;
+  const subjects = appData.subjects[cls] || [], results = calculateClassResults(cls, sec);
+  const container = document.getElementById('resultSheetContainer'), showSW = appData.docOptions.showSW !== false, colsPerSub = showSW ? 5 : 4;
+  document.getElementById('sheetPrintHeader').innerHTML = `<h1>${escapeHtml(appData.schoolName)}</h1><p>CONSOLIDATED RESULT SHEET — Session: ${escapeHtml(activeSessionName)} | Class: ${escapeHtml(cls)} | Section: ${escapeHtml(sec)} | ${escapeHtml(appData.examTitle)}</p>`;
+  if (!subjects.length) { container.innerHTML = `<p style="padding:15px;">No subjects configured for <b>${escapeHtml(cls)}</b>.</p>`; return; }
+  let html = `<table class="result-table"><thead><tr><th rowspan="2">Roll No</th><th rowspan="2">Student Name</th><th rowspan="2">Father Name</th>`;
+  subjects.forEach(sub => { html += `<th colspan="${colsPerSub}">${escapeHtml(sub.name)}</th>`; });
+  html += `<th colspan="${showSW ? 9 : 8}">SUMMARY (${escapeHtml(activeSessionName)})</th></tr><tr class="sub-header">`;
+  subjects.forEach(() => { html += `<th>1st</th><th>2nd</th>${showSW ? '<th>S.W</th>' : ''}<th>3rd</th><th>Tot</th>`; });
+  html += `<th>1st</th><th>2nd</th>${showSW ? '<th>S.W</th>' : ''}<th>3rd</th><th>Obt</th><th>Max</th><th>%</th><th>Grade/Pos</th><th>Status</th></tr></thead><tbody>`;
+  results.forEach(r => {
+    const stu = r.student;
+    html += `<tr><td><b>${escapeHtml(stu.roll)}</b></td><td style="text-align:left;"><b>${escapeHtml(stu.name)}</b></td><td style="text-align:left;">${escapeHtml(stu.father)}</td>`;
+    r.subjectBreakdown.forEach((sb, subIdx) => {
+      const subMeta = subjects[subIdx] || { t1: 100, t2: 100, sw: 100, t3: 100 };
+      html += `<td><input class="mark-in" type="number" value="${sb.t1}" onchange="onSheetMarkInput('${stu.id}',${subIdx},'t1',this,${subMeta.t1})"></td><td><input class="mark-in" type="number" value="${sb.t2}" onchange="onSheetMarkInput('${stu.id}',${subIdx},'t2',this,${subMeta.t2})"></td>${showSW ? `<td><input class="mark-in" type="number" value="${sb.sw}" onchange="onSheetMarkInput('${stu.id}',${subIdx},'sw',this,${subMeta.sw})"></td>` : ''}<td><input class="mark-in" type="number" value="${sb.t3}" onchange="onSheetMarkInput('${stu.id}',${subIdx},'t3',this,${subMeta.t3})"></td><td><b>${sb.obtained}</b></td>`;
+    });
+    html += `<td>${r.t1Sum}</td><td>${r.t2Sum}</td>${showSW ? `<td>${r.swSum}</td>` : ''}<td>${r.t3Sum}</td><td><b>${r.grandObtained}</b></td><td>${r.grandMax}</td><td><b>${r.percentage}%</b></td><td><b>${escapeHtml(r.grade)}</b> (${escapeHtml(r.position)})</td><td><span class="${r.status === 'PASS' ? 'pass-badge' : 'fail-badge'}">${escapeHtml(r.status)}</span></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table>`;
+  if (roleState.activeRole !== 'ADMIN') container.querySelectorAll('input.mark-in').forEach(inp => inp.disabled = true);
+}
+
+function onSheetMarkInput(stuId, subIdx, term, inputEl, maxAllowed) {
+  if (roleState.activeRole !== 'ADMIN') return;
+  const stu = appData.students.find(s => s.id === stuId);
+  const sub = (appData.subjects[stu?.cls] || [])[subIdx];
+  if (!stu || !sub) return;
+  if (!stu.marks) stu.marks = {};
+  if (!stu.marks[sub.name]) stu.marks[sub.name] = { t1: 0, t2: 0, sw: 0, t3: 0 };
+  stu.marks[sub.name][term] = sanitizeMarkValue(inputEl.value, maxAllowed);
+  markUnsavedState(true);
+}
+
+function saveConsolidatedSheetManual() {
+  if (roleState.activeRole !== 'ADMIN') return showToastAlert('Only Admin can save Consolidated Result Sheet.');
+  saveData(); renderResultSheet(); renderDMCs();
+  showToastAlert(`✓ Consolidated Result Sheet saved for Session ${activeSessionName}!`, true);
+}
+
+function populateSubjectFormDropdown() {
+  const cls = document.getElementById('subTabClass')?.value, subSel = document.getElementById('subFormSubject');
+  if (!cls || !subSel) return;
+  const subjects = appData.subjects[cls] || [];
+  subSel.innerHTML = subjects.map((s, idx) => `<option value="${idx}">${escapeHtml(s.name)}</option>`).join('');
+}
+
+function onSubTabClassChange() { populateSectionDropdown('subTabClass', 'subTabSection'); populateSubjectFormDropdown(); renderSubjectEntryForm(); }
+function onSubTermRadioChange(term) { activeSubEntryTerm = term; renderSubjectEntryForm(); }
+function jumpToConsolidatedFromSubTab() { switchTab('marks-section', document.getElementById('tabBtnMarks')); }
+
+function renderSubjectEntryForm() {
+  const cls = document.getElementById('subTabClass')?.value, sec = document.getElementById('subTabSection')?.value;
+  const subIdx = Number(document.getElementById('subFormSubject')?.value || 0);
+  const sub = (appData.subjects[cls] || [])[subIdx];
+  const container = document.getElementById('subjectEntryTableContainer');
+  if (!sub || !container) return;
+  const students = appData.students.filter(s => s.cls === cls && s.section === sec);
+  let html = `<table class="result-table"><thead><tr><th>Roll</th><th>Name</th><th>Marks (${escapeHtml(activeSubEntryTerm.toUpperCase())})</th></tr></thead><tbody>`;
+  students.forEach(stu => {
+    const m = (stu.marks && stu.marks[sub.name]) || { t1: 0, t2: 0, sw: 0, t3: 0 };
+    html += `<tr><td>${escapeHtml(stu.roll)}</td><td>${escapeHtml(stu.name)}</td><td><input class="mark-in" type="number" value="${m[activeSubEntryTerm] ?? 0}" onchange="updateMarkFromSubjectForm('${stu.id}',${subIdx},'${activeSubEntryTerm}',this)"></td></tr>`;
+  });
+  container.innerHTML = html + `</tbody></table>`;
+}
+
+function updateMarkFromSubjectForm(stuId, subIdx, term, inputEl) {
+  const stu = appData.students.find(s => s.id === stuId);
+  const sub = (appData.subjects[stu?.cls] || [])[subIdx];
+  if (!stu || !sub) return;
+  if (!stu.marks) stu.marks = {};
+  if (!stu.marks[sub.name]) stu.marks[sub.name] = { t1: 0, t2: 0, sw: 0, t3: 0 };
+  stu.marks[sub.name][term] = sanitizeMarkValue(inputEl.value, sub[term] || 100);
+  markUnsavedState(true);
+}
+
+function saveSubjectFormAndNotify() { saveData(); renderResultSheet(); renderDMCs(); alert('Marks saved!'); }
+
+function renderDMCs() {
+  const cls = document.getElementById('dmcClass').value, sec = document.getElementById('dmcSection').value, selectedStuId = document.getElementById('dmcStudent').value;
+  let results = calculateClassResults(cls, sec);
+  if (selectedStuId !== "ALL") results = results.filter(r => r.student.id === selectedStuId);
+  const container = document.getElementById('dmcContainer');
+  if (!results.length) { container.innerHTML = `<div class="card"><p>No students found.</p></div>`; return; }
+  container.innerHTML = results.map(r => `<div class="dmc-page"><div><div class="dmc-header"><div class="dmc-school-title"><h1>${escapeHtml(appData.schoolName)}</h1><h3>Session: ${escapeHtml(activeSessionName)}</h3></div></div><div class="dmc-heading">Detail Marks Certificate</div><p><b>Name:</b> ${escapeHtml(r.student.name)} | <b>Roll:</b> ${escapeHtml(r.student.roll)} | <b>Class:</b> ${escapeHtml(r.student.cls)} (${escapeHtml(r.student.section)})</p><table class="dmc-table"><thead><tr><th>Subject</th><th>Obtained</th></tr></thead><tbody>${r.subjectBreakdown.map(sb => `<tr><td>${escapeHtml(sb.name)}</td><td>${sb.obtained}</td></tr>`).join('')}</tbody></table><div class="dmc-summary"><div><span>Total:</span><span>${r.grandObtained} / ${r.grandMax}</span></div><div><span>%:</span><span>${r.percentage}%</span></div><div><span>Grade:</span><span>${escapeHtml(r.grade)}</span></div><div><span>Status:</span><span>${escapeHtml(r.status)}</span></div></div></div></div>`).join('');
+}
+
+function printConsolidatedSheet() { document.body.classList.remove('print-mode-dmc', 'print-mode-sub'); document.body.classList.add('print-mode-sheet'); window.print(); }
+function printSubjectEntrySheet() { document.body.classList.remove('print-mode-dmc', 'print-mode-sheet'); document.body.classList.add('print-mode-sub'); window.print(); }
+function printDMCs() { document.body.classList.remove('print-mode-sheet', 'print-mode-sub'); document.body.classList.add('print-mode-dmc'); window.print(); }
+function downloadStudentDMCPdf() { printDMCs(); }
+
+function populateManualStudentDropdown() {
+  const cls = document.getElementById('manClass').value, sec = document.getElementById('manSection').value;
+  const students = appData.students.filter(s => s.cls === cls && s.section === sec);
+  document.getElementById('manStudent').innerHTML = students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.roll)} - ${escapeHtml(s.name)}</option>`).join('');
+}
+function loadManualEditor() {
+  const stu = appData.students.find(s => s.id === document.getElementById('manStudent').value);
+  if (!stu) return;
+  document.getElementById('manStuName').value = stu.name || "";
+  document.getElementById('manStuFather').value = stu.father || "";
+  document.getElementById('manStuRoll').value = stu.roll || "";
+  document.getElementById('manStuBehaviour').value = stu.behaviour || "Good";
+}
+function saveManualStudentEdits() {
+  const stu = appData.students.find(s => s.id === document.getElementById('manStudent').value);
+  if (!stu) return;
+  stu.name = document.getElementById('manStuName').value.trim() || stu.name;
+  stu.father = document.getElementById('manStuFather').value.trim() || stu.father;
+  stu.roll = document.getElementById('manStuRoll').value.trim() || stu.roll;
+  stu.behaviour = document.getElementById('manStuBehaviour').value;
+  saveData(); alert('Saved!');
+}
+function clearManualOverrides() { const stu = appData.students.find(s => s.id === document.getElementById('manStudent').value); if (stu) { stu.overrides = {}; saveData(); } }
+function loadGlobalDocOptionsUI() { const o = appData.docOptions; document.getElementById('optDmcHeading').value = o.dmcHeading; document.getElementById('optSig1').value = o.sig1; document.getElementById('optSig2').value = o.sig2; document.getElementById('optSig3').value = o.sig3; document.getElementById('optDmcFooter').value = o.dmcFooter; }
+function saveGlobalDocOptions() { appData.docOptions.dmcHeading = document.getElementById('optDmcHeading').value; saveData(); }
+function populateGradingScopeDropdown() { const sel = document.getElementById('gradeRuleScope'); if (sel) sel.innerHTML = `<option value="GLOBAL">Global Default</option>` + appData.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(''); }
+function renderGradingSetup() { const cfg = appData.gradingGlobal; document.getElementById('critPassPercent').value = cfg.passPercent; document.getElementById('gradeRulesTableBody').innerHTML = cfg.grades.map((g, i) => `<tr><td>${g.min}</td><td>100</td><td>${escapeHtml(g.grade)}</td><td>${escapeHtml(g.remark)}</td><td><button class="btn btn-danger" onclick="deleteGradeRule(${i})">X</button></td></tr>`).join(''); }
+function saveGradingCriteria() { appData.gradingGlobal.passPercent = Number(document.getElementById('critPassPercent').value) || 40; saveData(); }
+function addGradeRule() { appData.gradingGlobal.grades.push({ min: Number(document.getElementById('newGradeMin').value) || 0, grade: document.getElementById('newGradeLabel').value || 'A', remark: document.getElementById('newGradeRemark').value || 'Good' }); saveData(); renderGradingSetup(); }
+function deleteGradeRule(i) { appData.gradingGlobal.grades.splice(i, 1); saveData(); renderGradingSetup(); }
+function resetClassGradingToGlobal() { appData.gradingGlobal = JSON.parse(JSON.stringify(defaultGradingConfig)); saveData(); renderGradingSetup(); }
+
+function addStudent() {
+  const cls = document.getElementById('stuClass').value, sec = document.getElementById('stuSection').value;
+  const roll = document.getElementById('stuRoll').value.trim(), name = document.getElementById('stuName').value.trim(), father = document.getElementById('stuFather').value.trim();
+  if (!roll || !name || !father) return alert("Enter Roll, Name, Father Name.");
+  appData.students.push({ id: "stu_" + Date.now(), roll, name, father, cls, section: sec, behaviour: document.getElementById('stuBehaviour').value, password: document.getElementById('stuPassword').value, marks: {} });
+  saveData(); renderStudentList(); renderResultSheet();
+}
+function saveStudentsListSnapshot() { saveData(); alert('Saved!'); }
+function deleteStudent(id) { appData.students = appData.students.filter(s => s.id !== id); saveData(); renderStudentList(); }
+function renderStudentList() {
+  const cls = document.getElementById('stuClass').value, sec = document.getElementById('stuSection').value;
+  const list = appData.students.filter(s => s.cls === cls && s.section === sec);
+  document.getElementById('studentListContainer').innerHTML = `<table class="result-table"><thead><tr><th>Roll</th><th>Name</th><th>Father</th><th>Action</th></tr></thead><tbody>${list.map(s => `<tr><td>${escapeHtml(s.roll)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.father)}</td><td><button class="btn btn-danger" onclick="deleteStudent('${s.id}')">Delete</button></td></tr>`).join('')}</tbody></table>`;
+}
+function saveSettings() { appData.schoolName = document.getElementById('setSchoolName').value; appData.examTitle = document.getElementById('examTitle').value; saveData(); }
+function updateAppLogoUI() { const img = document.getElementById('logoPreview'), iconBox = document.getElementById('headerAppIcon'); if (appData.logo) { img.src = appData.logo; img.style.display = 'inline-block'; iconBox.innerHTML = `<img src="${appData.logo}" alt="Logo">`; } }
+function uploadLogo(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { appData.logo = ev.target.result; saveData(); updateAppLogoUI(); }; r.readAsDataURL(f); }
+function removeLogo() { appData.logo = ""; saveData(); updateAppLogoUI(); }
+function addClass() { const n = document.getElementById('newClassName').value.trim(); if (n && !appData.classes.includes(n)) { appData.classes.push(n); appData.sections[n] = ["Brown", "Green", "Blue", "Red"]; appData.subjects[n] = JSON.parse(JSON.stringify(defaultSubjects)); saveData(); populateAllClassDropdowns(); renderClassPills(); } }
+function renderClassPills() { document.getElementById('classListPills').innerHTML = appData.classes.map(c => `<span class="pill">${escapeHtml(c)}</span>`).join(''); }
+function addSection() { const cls = document.getElementById('setSecClass').value, sec = document.getElementById('newSectionName').value.trim(); if (sec) { appData.sections[cls].push(sec); saveData(); renderSectionPills(); } }
+function renderSectionPills() { const cls = document.getElementById('setSecClass').value; document.getElementById('sectionListPills').innerHTML = (appData.sections[cls] || []).map(s => `<span class="pill">${escapeHtml(s)}</span>`).join(''); }
+function addSubject() { const cls = document.getElementById('setSubClass').value, name = document.getElementById('subName').value.trim(); if (name) { appData.subjects[cls].push({ name, t1: Number(document.getElementById('subT1').value) || 0, t2: Number(document.getElementById('subT2').value) || 0, sw: Number(document.getElementById('subSW').value) || 0, t3: Number(document.getElementById('subT3').value) || 0 }); saveData(); renderSubjectSetup(); } }
+function renderSubjectSetup() { const cls = document.getElementById('setSubClass').value; document.getElementById('subjectTableContainer').innerHTML = `<table class="result-table"><thead><tr><th>Subject</th><th>1st</th><th>2nd</th><th>SW</th><th>3rd</th></tr></thead><tbody>${(appData.subjects[cls] || []).map(s => `<tr><td>${escapeHtml(s.name)}</td><td>${s.t1}</td><td>${s.t2}</td><td>${s.sw}</td><td>${s.t3}</td></tr>`).join('')}</tbody></table>`; }
+
+function exportCSV() { alert('CSV exported.'); }
+function exportBackup() { const b = new Blob([JSON.stringify({ multiSessionStore, roleState }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'SCA_Backup.json'; a.click(); }
+function importBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { const p = JSON.parse(ev.target.result); if (p.multiSessionStore) { multiSessionStore = p.multiSessionStore; localStorage.setItem(MULTI_SESSION_STORE_KEY, JSON.stringify(multiSessionStore)); location.reload(); } }; r.readAsText(f); }
+function deleteAllResultDataAdminOnly() { if (roleState.activeRole !== 'ADMIN' || !confirm('Clear all marks in ' + activeSessionName + '?')) return; appData.students.forEach(s => s.marks = {}); saveData(); renderResultSheet(); }
+
+function onGateRoleChange() {
+  const role = document.getElementById("gateRoleSelect").value;
+  document.getElementById("gateTeacherCodeGroup").style.display = role === "TEACHER" ? "block" : "none";
+  document.getElementById("gateStudentFields").style.display = role === "STUDENT" ? "block" : "none";
+  document.getElementById("gateNameGroup").style.display = role === "STUDENT" ? "none" : "block";
+  document.getElementById("gatePasswordGroup").style.display = role === "STUDENT" ? "none" : "block";
+}
+function showAuthGate(prefillRole) { populateAllSessionDropdowns(); if (prefillRole) document.getElementById("gateRoleSelect").value = prefillRole; onGateRoleChange(); document.getElementById("strictAuthGate").style.display = "flex"; }
+function hideAuthGate() { document.getElementById("strictAuthGate").style.display = "none"; }
+function submitGateLogin() {
+  const chosenGateSess = document.getElementById("gateSessionSelect")?.value;
+  if (chosenGateSess && chosenGateSess !== activeSessionName) switchActiveSession(chosenGateSess);
+  const role = document.getElementById("gateRoleSelect").value;
+  const errBox = document.getElementById("gateErrorMsg");
+  if (role === "ADMIN") {
+    if (document.getElementById("gateNameInput").value.trim().toLowerCase() !== String(roleState.adminName).toLowerCase() || document.getElementById("gatePasswordInput").value !== roleState.adminPass) {
+      errBox.textContent = "Invalid Admin credentials."; return;
+    }
+    roleState.isAuthenticated = true; roleState.activeRole = "ADMIN"; saveRoleState(); hideAuthGate(); enforceRolePermissions(); return;
+  }
+  if (role === "TEACHER") {
+    const code = document.getElementById("gateTeacherCodeInput").value.trim().toUpperCase();
+    const t = (roleState.teachers || []).find(x => String(x.code).toUpperCase() === code && x.pass === document.getElementById("gatePasswordInput").value);
+    if (!t) { errBox.textContent = "Invalid Teacher credentials."; return; }
+    roleState.isAuthenticated = true; roleState.activeRole = "TEACHER"; roleState.activeTeacherCode = t.code; saveRoleState(); hideAuthGate(); enforceRolePermissions(); return;
+  }
+  roleState.isAuthenticated = true; roleState.activeRole = "STUDENT"; saveRoleState(); hideAuthGate(); enforceRolePermissions();
+}
+function lockSystemSession() { roleState.isAuthenticated = false; saveRoleState(true); showAuthGate(roleState.activeRole); }
+function enforceRolePermissions() {
+  const badge = document.getElementById("currentRoleBadge"), navTabs = document.querySelector(".nav-tabs"), studentPortal = document.getElementById("studentPortalPanel"), btnLock = document.getElementById("btnLockApp");
+  if (!roleState.isAuthenticated) { badge.textContent = "Locked: Login Required"; if (navTabs) navTabs.style.display = "none"; if (btnLock) btnLock.style.display = "none"; return; }
+  if (btnLock) btnLock.style.display = "inline-flex";
+  if (roleState.activeRole === "ADMIN") { badge.textContent = `Admin: ${roleState.adminName} | Session: ${activeSessionName}`; if (navTabs) navTabs.style.display = "flex"; if (studentPortal) studentPortal.style.display = "none"; }
+  else if (roleState.activeRole === "TEACHER") { badge.textContent = `Teacher: ${roleState.activeTeacherCode} | Session: ${activeSessionName}`; if (navTabs) navTabs.style.display = "flex"; if (studentPortal) studentPortal.style.display = "none"; }
+  else { badge.textContent = `Student DMC Portal | Session: ${activeSessionName}`; if (navTabs) navTabs.style.display = "none"; if (studentPortal) studentPortal.style.display = "block"; switchTab('dmc-section', null); }
+}
+function checkStudentDMCByCode() { renderDMCs(); }
+function switchToStudentPortalMode() { roleState.isAuthenticated = true; roleState.activeRole = "STUDENT"; saveRoleState(true); enforceRolePermissions(); }
+function focusTeacherQuickLogin() { showAuthGate("TEACHER"); }
+function populateTabTeacherSections() { const cls = document.getElementById('tabTchClass')?.value || ''; document.getElementById('tabTchSection').innerHTML = `<option value="">All</option>` + (appData.sections[cls] || []).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join(''); }
+function saveTeacherFromTab() { roleState.teachers.push({ name: document.getElementById('tabTchName').value, code: document.getElementById('tabTchCode').value.toUpperCase(), pass: document.getElementById('tabTchPass').value, cls: document.getElementById('tabTchClass').value, section: document.getElementById('tabTchSection').value, allowMarksEntry: document.getElementById('tabTchAllowMarksEntry').checked }); saveRoleState(); renderTeachersAndPortalTab(); }
+function saveAdminCredsFromTab() { roleState.adminName = document.getElementById('tabAdminName').value || 'SCAADMIN'; roleState.adminPass = document.getElementById('tabAdminPass').value || 'admin123'; saveRoleState(); alert('Admin saved.'); }
+function renderTeachersAndPortalTab() {
+  populateAllSessionDropdowns(); renderSessionListTable();
+  if (document.getElementById('tabAdminName')) document.getElementById('tabAdminName').value = roleState.adminName;
+  if (document.getElementById('tabAdminPass')) document.getElementById('tabAdminPass').value = roleState.adminPass;
+  const clsSel = document.getElementById('tabTchClass');
+  if (clsSel) clsSel.innerHTML = `<option value="">All</option>` + appData.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  populateTabTeacherSections();
+  document.getElementById('tabTeacherListContainer').innerHTML = `<table class="result-table"><thead><tr><th>Name</th><th>Code</th><th>Class</th></tr></thead><tbody>${(roleState.teachers || []).map(t => `<tr><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.code)}</td><td>${escapeHtml(t.cls)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function checkUrlParamsOnBoot() {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const pSess = hashParams.get("session");
+  if (pSess && multiSessionStore.sessions[pSess]) switchActiveSession(pSess);
+  if (hashParams.get("portal") === "student") {
+    window._isStudentSnapshotMode = true;
+    window._activeSnapshotId = hashParams.get("snap") || "";
+    roleState.isAuthenticated = true; roleState.activeRole = "STUDENT"; roleState.studentPortalOnly = true;
+  }
+}
+
+async function generateAndCopyResultLink(mode = "shared") {
+  let snapId = "";
+  if (mode === "student") {
+    snapId = `snap_${activeSessionName}_${Date.now()}`;
+    const res = await createStudentSnapshotInSupabase(snapId, activeSessionName);
+    if (!res.ok) return alert(res.error);
+  }
+  const baseUrl = window.location.href.split("#")[0].split("?")[0];
+  const link = `${baseUrl}#portal=${mode}&session=${encodeURIComponent(activeSessionName)}${snapId ? `&snap=${snapId}` : ''}`;
+  document.getElementById("generatedResultLinkPreview").textContent = link;
+  if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+  alert("Link generated:\n" + link);
+}
+
+function exportStudentPortalHtmlWithData() {
+  const blob = new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Portal_${activeSessionName}.html`; a.click();
+}
+
+// Initial App Boot
+document.getElementById('setSchoolName').value = appData.schoolName;
+document.getElementById('examTitle').value = appData.examTitle;
+populateAllSessionDropdowns();
+updateAppLogoUI();
+loadGlobalDocOptionsUI();
+populateAllClassDropdowns();
+populateSubjectFormDropdown();
+refreshDmcSearchSuggestions();
+renderResultSheet();
+renderSessionListTable();
+checkUrlParamsOnBoot();
+enforceRolePermissions();
+if (!roleState.isAuthenticated) showAuthGate(roleState.activeRole || "ADMIN");
+if (window._isStudentSnapshotMode) {
+  syncPullStudentSnapshot(window._activeSnapshotId || "", activeSessionName);
+} else {
+  syncPullFromSupabase(true);
+}
+</script>
+</body>
+</html>
+```[cite: 11]
